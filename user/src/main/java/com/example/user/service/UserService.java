@@ -159,4 +159,25 @@ public class UserService {
                 .build();
     }
 
+    public ApiResponse UserReactRoomVoice(Integer roomvoiceId, Integer userId, String type) {
+        User user = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException("not found"));
+        if (type == "LEAVE") {
+            user.setRoomVoiceId(null);
+        }
+        if (type == "JOIN") {
+            user.setRoomVoiceId(roomvoiceId);
+        }
+
+        User userUpdate = userRepository.save(user);
+        UserResponse response = UserMapper.EntityToResponse(userUpdate);
+        Map<String, Object> dataResponse = new HashMap<>();
+        dataResponse.put("user", response);
+        dataResponse.put("msg", "delete user success");
+        return ApiResponse.builder()
+                .Data(dataResponse)
+                .success(true)
+                .build();
+
+    }
+
 }

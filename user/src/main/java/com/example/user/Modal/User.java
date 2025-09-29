@@ -43,6 +43,7 @@ public class User {
     private String role;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private Integer roomVoiceId;
     private Boolean isDelete;
     @ManyToMany(cascade = { CascadeType.ALL })
     @JoinTable(name = "`user_room`", joinColumns = @JoinColumn(name = "room_id", referencedColumnName = "id"), inverseJoinColumns = @JoinColumn(name = "user_id", referencedColumnName = "id"))

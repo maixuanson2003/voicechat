@@ -20,7 +20,7 @@ function authMiddleware(req, res, next) {
 // ===============================
 // User service (public toàn bộ)
 app.use(
-  "/user",
+  "/user/public",
   createProxyMiddleware({
     target: "http://localhost:4001",
     changeOrigin: true,
