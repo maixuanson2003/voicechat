@@ -27,7 +27,7 @@ public class RoomVoiceService {
     @Autowired
     private WebClient webClient;
 
-    public ApiResponse AddRoomVoiceToUser(RoomVoiceRequest room) {
+    public ApiResponse addRoomVoiceToUser(RoomVoiceRequest room) {
         RoomVoice roomExsits = roomvoiceRepository.findRoomVoiceByTitle(room.getTitle());
         if (roomExsits != null) {
             throw new UserNotFoundException("room exsits");
@@ -61,7 +61,7 @@ public class RoomVoiceService {
                 .build();
     }
 
-    public ApiResponse UserJoinToRoomVoice(Integer userId, Integer roomvoiceId, String type) {
+    public ApiResponse userJoinToRoomVoice(Integer userId, Integer roomvoiceId, String type) {
         RoomVoice roomVoice = roomvoiceRepository.findById(roomvoiceId)
                 .orElseThrow(() -> new UserNotFoundException("room not found"));
 

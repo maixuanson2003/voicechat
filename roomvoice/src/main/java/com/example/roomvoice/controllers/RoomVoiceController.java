@@ -18,7 +18,7 @@ public class RoomVoiceController {
      */
     @PostMapping("/private/add")
     public ApiResponse addRoomVoice(@RequestBody RoomVoiceRequest request) {
-        return roomVoiceService.AddRoomVoiceToUser(request);
+        return roomVoiceService.addRoomVoiceToUser(request);
     }
 
     /**
@@ -36,7 +36,7 @@ public class RoomVoiceController {
     public ApiResponse userJoinToRoomVoice(@RequestParam Integer userId,
             @RequestParam Integer roomvoiceId,
             @RequestParam String type) {
-        return roomVoiceService.UserJoinToRoomVoice(userId, roomvoiceId, type);
+        return roomVoiceService.userJoinToRoomVoice(userId, roomvoiceId, type);
     }
 
     /**
