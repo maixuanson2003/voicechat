@@ -1,80 +1,91 @@
 const express = require("express");
 const { createProxyMiddleware } = require("http-proxy-middleware");
 const jwt = require("jsonwebtoken");
+require("dotenv").config();
 
 const app = express();
 const PORT = 3000;
-
-// Middleware xác thực JWT
+const decodedSecret = Buffer.from(process.env.SECRET_KEY, "base64");
+/* ------------------- Middleware xác thực JWT ------------------- */
 function authMiddleware(req, res, next) {
-  const token = req.headers["authorization"]?.split(" ")[1]; // "Bearer <token>"
-  if (!token) return res.status(401).json({ error: "Token required" });
+  const authHeader = req.headers["authorization"];
+  if (!authHeader)
+    return res.status(401).json({ error: "Missing Authorization header" });
 
-  jwt.verify(token, "mysecretkey", (err, decoded) => {
-    if (err) return res.status(403).json({ error: "Invalid token" });
-    req.user = decoded; // lưu thông tin user vào request
+  const token = authHeader.split(" ")[1]; // tách phần "Bearer "
+  if (!token) return res.status(401).json({ error: "Missing token" });
+
+  try {
+    const decoded = jwt.verify(token, decodedSecret);
+    console.log(decoded);
+
     next();
-  });
+  } catch (err) {
+    console.log(err);
+
+    return res.status(403).json({ error: "Invalid or expired token" });
+  }
 }
 
-// ===============================
-// User service (public toàn bộ)
+/* ------------------- USER SERVICE ------------------- */
+// Public routes
 app.use(
-  "/user/public",
+  "/users/public",
   createProxyMiddleware({
-    target: "http://localhost:4001",
+    target: process.env.USER_SERVICE_URL,
     changeOrigin: true,
-    pathRewrite: { "^/users": "" },
-  })
-);
-app.use(
-  "/user/private",
-  authMiddleware,
-  createProxyMiddleware({
-    target: "http://localhost:4001",
-    changeOrigin: true,
-    pathRewrite: { "^/users": "" },
+    pathRewrite: (path, req) => `/users/public${path}`, // giữ nguyên prefix
   })
 );
 
-// Order service (private toàn bộ)
+// Private routes
+app.use(
+  "/users/private",
+  authMiddleware,
+  createProxyMiddleware({
+    target: process.env.USER_SERVICE_URL,
+    changeOrigin: true,
+    pathRewrite: (path, req) => `/users/private${path}`,
+  })
+);
+
+/* ------------------- ROOMVOICE SERVICE ------------------- */
+app.use(
+  "/roomvoice/private",
+  authMiddleware,
+  createProxyMiddleware({
+    target: process.env.ROOM_SERVICE_URL,
+    changeOrigin: true,
+    pathRewrite: (path, req) => `/roomvoice/private${path}`,
+  })
+);
+
+/* ------------------- CHAT SERVICE ------------------- */
 app.use(
   "/chat",
-  authMiddleware,
   createProxyMiddleware({
-    target: "http://localhost:4002",
+    target: process.env.CHAT_SERVICE_URL,
     changeOrigin: true,
-    pathRewrite: { "^/orders": "" },
+    pathRewrite: (path, req) => `/chat${path}`,
   })
 );
 
-// Product service
-// 🟢 Public routes
+/* ------------------- FILE SERVICE ------------------- */
 app.use(
-  "/products/public",
+  "/files/public",
   createProxyMiddleware({
-    target: "http://localhost:4003",
+    target: process.env.FILE_SERVICE_URL,
     changeOrigin: true,
-    pathRewrite: { "^/products/public": "/public" },
+    pathRewrite: (path, req) => `/files/public${path}`,
   })
 );
 
-// 🔒 Private routes
-app.use(
-  "/products/private",
-  authMiddleware,
-  createProxyMiddleware({
-    target: "http://localhost:4003",
-    changeOrigin: true,
-    pathRewrite: { "^/products/private": "/private" },
-  })
-);
-
-// Health check
+/* ------------------- Health check ------------------- */
 app.get("/", (req, res) => {
-  res.send("API Gateway is running 🚀");
+  res.send("🌐 API Gateway is running 🚀");
 });
 
+/* ------------------- Start server ------------------- */
 app.listen(PORT, () => {
-  console.log(`API Gateway listening on port ${PORT}`);
+  console.log(`✅ API Gateway listening on port ${PORT}`);
 });

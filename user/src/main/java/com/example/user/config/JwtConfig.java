@@ -64,4 +64,9 @@ public class JwtConfig {
         return Jwts.parserBuilder().setSigningKey(getSignKey()).build().parseClaimsJws(token)
                 .getBody();
     }
+
+    public static Claims extractClaims(String token) {
+        return Jwts.parserBuilder().setSigningKey(Decoders.BASE64.decode(SECRET)).build()
+                .parseClaimsJws(token).getBody();
+    }
 }

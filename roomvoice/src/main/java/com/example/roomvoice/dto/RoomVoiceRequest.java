@@ -12,7 +12,6 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class RoomVoiceRequest {
-    private Integer userId;
     private Integer RoomId;
     private String Title;
     private Integer MaxUser;

@@ -12,12 +12,12 @@ import com.example.user.Modal.User;
 @Repository
 public interface UserRepository extends JpaRepository<User, Integer> {
     // Tìm user theo email, dùng Optional để tránh null
-    @Query("SELECT u FROM User u WHERE u.email = :email")
-    User findByEmail(@Param("email") String email);
+    // @Query("SELECT u FROM User u WHERE u.email = :email")
+    User findByEmail(String email);
 
     // Tìm user theo số điện thoại
-    @Query("SELECT u FROM User u WHERE u.phone = :phone")
-    User findByPhone(@Param("phone") String phone);
+    // @Query("SELECT u FROM User u WHERE u.phone = :phone")
+    User findByPhone(String phone);
 
     @Query("SELECT u FROM User u WHERE u.isDelete = false")
     List<User> findAllUser();

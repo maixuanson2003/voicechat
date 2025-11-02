@@ -57,15 +57,25 @@ public class UserService {
                 .build();
     }
 
-    public ApiResponse login(LoginInfo login, String type) {
-        User user = null;
-        if (type == "phone") {
-            user = userRepository.findByPhone(login.getLoginSignature());
-        }
-        if (type == "email") {
-            user = userRepository.findByEmail(login.getLoginSignature());
+    public User getUserByType(String type, String loginsignature) {
+        if (type.equals("phone")) {
 
+            User user = userRepository.findByPhone(loginsignature);
+            System.out.println(user);
+            return user;
         }
+        if (type.equals("email")) {
+            System.out.print("email");
+            User user = userRepository.findByEmail(loginsignature);
+            System.out.println(user);
+            return user;
+        }
+        return null;
+
+    }
+
+    public ApiResponse login(LoginInfo login, String type) {
+        User user = getUserByType(type, login.getLoginSignature());
         if (user == null) {
             throw new AuthenticationFailedException("phone or email not correct");
         }
@@ -167,7 +177,6 @@ public class UserService {
         if (type == "JOIN") {
             user.setRoomVoiceId(roomvoiceId);
         }
-
         User userUpdate = userRepository.save(user);
         UserResponse response = UserMapper.EntityToResponse(userUpdate);
         Map<String, Object> dataResponse = new HashMap<>();

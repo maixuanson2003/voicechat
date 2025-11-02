@@ -8,7 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/user") // tránh trùng bean name với UserController
+@RequestMapping("/users") // tránh trùng bean name với UserController
 public class RoomChatController {
 
     @Autowired

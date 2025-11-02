@@ -23,6 +23,7 @@ public class UserController {
     @PostMapping("/public/login")
     public ApiResponse login(@RequestBody LoginInfo login,
             @RequestParam(defaultValue = "email") String type) {
+        System.out.println(type);
         return userService.login(login, type);
     }
 

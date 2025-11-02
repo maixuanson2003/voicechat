@@ -1,4 +1,4 @@
-package com.example.user.exceptions;
+package com.example.roomvoice.exceptions;
 
 public class AuthorizationException extends RuntimeException {
     public AuthorizationException(String message) {

@@ -25,6 +25,7 @@ public class UserMapper {
                 .password(hashPassword)
                 .status("ACTIVE")
                 .role("USER")
+                .isDelete(false)
                 .build();
     }
 }

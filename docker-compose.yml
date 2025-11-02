@@ -14,6 +14,7 @@ services:
       - "3307:3306"
     volumes:
       - mysql-data:/var/lib/mysql
+      - ./initdb:/docker-entrypoint-initdb.d
 
   # Redis
   redis:
@@ -49,6 +50,132 @@ services:
       - "9001:9001"
     volumes:
       - minio-data:/data
+  user-app:
+    build: ./user
+    container_name: user-app
+    restart: always
+    ports:
+      - "4001:4001"
+    volumes:
+      - ./user:/app
+      - ~/.m2:/root/.m2
+    environment:
+      SPRING_APPLICATION_NAME: user
+      SERVER_PORT: 4001
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/userdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: rootpass
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_SHOW_SQL: "true"
+      SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.MySQL8Dialect
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: user
+      SPRING_RABBITMQ_PASSWORD: password
+    depends_on:
+      - mysql
+      - redis
+      - rabbitmq
+      - minio
+  roomvoice:
+    build: ./roomvoice
+    container_name: roomvoice
+    restart: always
+    ports:
+      - "4002:4002"
+    volumes:
+      - ./roomvoice:/app
+      - ~/.m2:/root/.m2
+    environment:
+      SPRING_APPLICATION_NAME: roomvoice
+      SERVER_PORT: 4002
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/roomvoicedb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: rootpass
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_SHOW_SQL: "true"
+      SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.MySQL8Dialect
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: user
+      SPRING_RABBITMQ_PASSWORD: password
+      SERVICE_REMOTE_BASE_URL: http://user-app:4001
+    depends_on:
+      - mysql
+      - redis
+      - rabbitmq
+      - user-app
+  file-service:
+    build: ./file
+    container_name: file-service
+    restart: always
+    ports:
+      - "4003:4003"
+    volumes:
+      - ./file:/app
+    environment:
+      PORT: 4003
+      APP_NAME: file-service
+      HOST_DB: mysql
+      PORT_DB: 3306
+      USER_DB: root
+      PASS_DB: rootpass
+      DATABASE: filedb
+      END_POINT_MINIO: minio
+      PORT_MINIO: 9000
+      ACCESS_KEY: minio
+      SECRET_KEY: minio123
+      BUCKET_NAME: file-bucket
+    depends_on:
+      - mysql
+      - minio
+  chat-service:
+    build: ./chatservice
+    container_name: chat-service
+    restart: always
+    ports:
+      - "4004:4004"
+    volumes:
+      - ./chatservice:/app
+    environment:
+      PORT: 4004
+      APP_NAME: chat-service
+      HOST_DB: mysql
+      PORT_DB: 3306
+      USER_DB: root
+      PASS_DB: rootpass
+      DATABASE: chatdb
+      END_POINT_MINIO: minio
+      PORT_MINIO: 9000
+      ACCESS_KEY: minio
+      SECRET_KEY: minio123
+      BUCKET_NAME: chat-files
+    depends_on:
+      - mysql
+      - minio
+  gateway:
+    build: ./api-gateway
+    container_name: gateway
+    restart: always
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./api-gateway:/app
+    environment:
+      PORT: 3000
+      USER_SERVICE_URL: http://user-app:4001
+      ROOMVOICE_SERVICE_URL: http://roomvoice:4002
+      FILE_SERVICE_URL: http://file-service:4003
+      CHAT_SERVICE_URL: http://chat-service:4004
+    depends_on:
+      - user-app
+      - roomvoice
+      - file-service
+      - chat-service
 
 volumes:
   mysql-data:
