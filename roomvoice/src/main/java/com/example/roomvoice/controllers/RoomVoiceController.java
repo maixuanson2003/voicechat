@@ -5,6 +5,8 @@ import com.example.roomvoice.dto.RoomVoiceRequest;
 import com.example.roomvoice.service.RoomVoiceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequestMapping("/roomvoice")
@@ -19,6 +21,11 @@ public class RoomVoiceController {
     @PostMapping("/private/add")
     public ApiResponse addRoomVoice(@RequestBody RoomVoiceRequest request) {
         return roomVoiceService.addRoomVoiceToUser(request);
+    }
+
+    @GetMapping("/public/exsits/{id}")
+    public ApiResponse getMethodName(@PathVariable("id") Integer roomId) {
+        return roomVoiceService.checkRoomvoiceExsits(roomId);
     }
 
     /**

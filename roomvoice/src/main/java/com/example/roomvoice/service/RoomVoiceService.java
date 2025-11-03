@@ -112,6 +112,17 @@ public class RoomVoiceService {
 
     }
 
+    public ApiResponse checkRoomvoiceExsits(Integer roomId) {
+        RoomVoice roomVoice = roomvoiceRepository.findById(roomId)
+                .orElseThrow(() -> new UserNotFoundException("room not found"));
+        Map<String, Object> dataResponse = new HashMap<>();
+        dataResponse.put("msg", "room exsits");
+        return new ApiResponse().builder()
+                .Data(dataResponse)
+                .success(true)
+                .build();
+    }
+
     public ApiResponse DeleteRoomVoice(Integer roomvoiceId) {
         RoomVoice roomVoice = roomvoiceRepository.findById(roomvoiceId)
                 .orElseThrow(() -> new UserNotFoundException("room not found"));

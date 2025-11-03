@@ -23,9 +23,9 @@ public class securityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(
                         auth -> auth
-                                .requestMatchers("/roomvoice/private/**").authenticated(
-
-                                ))
+                                .requestMatchers("/roomvoice/private/**").authenticated()
+                                .requestMatchers("/roomvoice/public/**").permitAll()
+                                .anyRequest().permitAll())
                 .addFilterBefore(authenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

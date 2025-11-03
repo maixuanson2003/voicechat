@@ -4,13 +4,17 @@ import { FileRepository } from 'src/repository/file.repository';
 import { ApiResponse } from 'src/dto/response/api.response';
 import Stream from 'stream';
 import { url } from 'inspector';
-
+import { HttpService } from '@nestjs/axios';
+import { firstValueFrom } from 'rxjs';
+import { NotFoundException } from 'src/app.httpException';
 @Injectable()
 export class FileService {
-  private URL = 'http://localhost:4003';
+  private URL = 'http://file-service:4003';
+  private URL_SERVICE = 'http://roomvoice:4002';
   constructor(
     private readonly minionClient: MinioClient,
     private readonly fileRepository: FileRepository,
+    private readonly httpService: HttpService,
   ) {}
   public async uploadFileRequest(
     user_id: number,
@@ -19,13 +23,23 @@ export class FileService {
   ): Promise<ApiResponse> {
     const bucketName = 'filedoc';
     const objectName = file.originalname;
+    try {
+      const checkResponse = await firstValueFrom(
+        this.httpService.get(
+          `${this.URL_SERVICE}/roomvoice/public/exsits/${room_id}`,
+        ),
+      );
+    } catch (err) {
+      throw new NotFoundException();
+    }
     const dataFile = {
       user_id: user_id,
 
       room_id: room_id,
 
-      file_url: `${this.URL}/files/${objectName}`,
+      file_url: `${this.URL}/files/public/${objectName}`,
     };
+
     const response = await this.fileRepository.create(dataFile);
     await this.minionClient.uploadFile(bucketName, objectName, file);
     return new ApiResponse(

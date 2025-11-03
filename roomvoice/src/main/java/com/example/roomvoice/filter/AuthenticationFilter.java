@@ -10,6 +10,7 @@ import org.springframework.boot.autoconfigure.graphql.GraphQlProperties.Http;
 import com.example.roomvoice.config.JwtConfig;
 import com.example.roomvoice.dto.ApiResponse;
 import com.example.roomvoice.exceptions.AuthorizationException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.io.IOException;
@@ -42,6 +43,13 @@ public class AuthenticationFilter implements Filter {
             throws IOException, ServletException, java.io.IOException {
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         HttpServletResponse res = (HttpServletResponse) response;
+        String path = httpRequest.getRequestURI();
+        String fullUrl = httpRequest.getRequestURL().toString();
+        System.out.println(fullUrl);
+        if (path.startsWith("/roomvoice/public")) {
+            chain.doFilter(request, response);
+            return;
+        }
         String authHeader = httpRequest.getHeader("Authorization");
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             Map<String, Object> data = new HashMap<>();
@@ -52,7 +60,8 @@ public class AuthenticationFilter implements Filter {
                     .build();
             res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             res.setContentType("application/json;charset=UTF-8");
-            res.getWriter().write(dataAuth.toString());
+            ObjectMapper mapper = new ObjectMapper();
+            res.getWriter().write(mapper.writeValueAsString(dataAuth));
             return;
         }
         String token = authHeader.substring(7);
@@ -72,7 +81,8 @@ public class AuthenticationFilter implements Filter {
                     .build();
             res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             res.setContentType("application/json;charset=UTF-8");
-            res.getWriter().write(dataAuth.toString());
+            ObjectMapper mapper = new ObjectMapper();
+            res.getWriter().write(mapper.writeValueAsString(dataAuth));
             return;
         }
         chain.doFilter(request, response);

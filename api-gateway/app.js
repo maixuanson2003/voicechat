@@ -66,7 +66,7 @@ app.use(
   createProxyMiddleware({
     target: process.env.CHAT_SERVICE_URL,
     changeOrigin: true,
-    pathRewrite: (path, req) => `/chat${path}`,
+    pathRewrite: (path, req) => `/chat/public${path}`,
   })
 );
 
