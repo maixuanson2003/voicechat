@@ -6,11 +6,15 @@ import Stream from 'stream';
 import { url } from 'inspector';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
-import { NotFoundException } from 'src/app.httpException';
+import {
+  InternalServerErrorException,
+  NotFoundException,
+} from 'src/app.httpException';
 @Injectable()
 export class FileService {
-  private URL = 'http://file-service:4003';
-  private URL_SERVICE = 'http://roomvoice:4002';
+  private URL = 'http://localhost:3000';
+  private URL_SERVICE = 'http://user-app:4001';
+  private URL_CHAT_SERVICE = 'http://chat-service:4004';
   constructor(
     private readonly minionClient: MinioClient,
     private readonly fileRepository: FileRepository,
@@ -19,6 +23,7 @@ export class FileService {
   public async uploadFileRequest(
     user_id: number,
     room_id: number,
+    tag_user_id: number[],
     file: Express.Multer.File,
   ): Promise<ApiResponse> {
     const bucketName = 'filedoc';
@@ -26,7 +31,7 @@ export class FileService {
     try {
       const checkResponse = await firstValueFrom(
         this.httpService.get(
-          `${this.URL_SERVICE}/roomvoice/public/exsits/${room_id}`,
+          `${this.URL_SERVICE}/users/public/room/exsits/${room_id}`,
         ),
       );
     } catch (err) {
@@ -41,10 +46,31 @@ export class FileService {
     };
 
     const response = await this.fileRepository.create(dataFile);
+    try {
+      const responseMessage = await firstValueFrom(
+        this.httpService.post(
+          `${this.URL_CHAT_SERVICE}/chat/public/message/add`,
+          {
+            message: dataFile.file_url,
+            user_id: user_id,
+            data_room_id: room_id,
+            tag_user_ids: tag_user_id,
+          },
+          {
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          },
+        ),
+      );
+    } catch (err) {
+      throw new InternalServerErrorException(err.message);
+    }
+
     await this.minionClient.uploadFile(bucketName, objectName, file);
     return new ApiResponse(
       {
-        url: `${this.URL}/files/${objectName}`,
+        url: `${this.URL}/files/public/${objectName}`,
         msg: 'upload success',
       },
       true,

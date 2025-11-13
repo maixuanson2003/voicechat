@@ -1,10 +1,24 @@
-import { Controller, Delete, Get, Param, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import { get } from 'http';
 import { ChatService } from './chat.service';
+import { ChatGateway } from './chat.gateway';
+import { ChatRequest } from 'src/dto/request/chat.request';
 
 @Controller('chat')
 export class ChatController {
-  constructor(private readonly chatService: ChatService) {}
+  constructor(
+    private readonly chatService: ChatService,
+    private readonly chatGateway: ChatGateway,
+  ) {}
   @Get('public/message/:id')
   async getMessageByRoomId(
     @Param('id') ownerId: number,
@@ -15,6 +29,17 @@ export class ChatController {
       roomId,
       userId,
       ownerId,
+    );
+  }
+  @Post('public/message/add')
+  async addMessage(@Body() chatBody: ChatRequest) {
+    const { data_room_id, message, tag_user_ids, user_id } = chatBody;
+    return await this.chatService.saveChatMessage(
+      message,
+      user_id,
+      data_room_id,
+      this.chatGateway.server,
+      tag_user_ids,
     );
   }
   @Put('public/message/:id')

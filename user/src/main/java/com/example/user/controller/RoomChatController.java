@@ -41,4 +41,9 @@ public class RoomChatController {
     public ApiResponse searchRooms(@RequestParam String keyword) {
         return roomChatService.searchRoomChat(keyword);
     }
+
+    @GetMapping("/public/room/exsits/{id}")
+    public ApiResponse searchRooms(@PathVariable("id") Integer roomId) {
+        return roomChatService.checkExsitsRoomChat(roomId);
+    }
 }

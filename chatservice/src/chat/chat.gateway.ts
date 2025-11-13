@@ -48,8 +48,9 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       message,
       user_id,
       data_room_id,
+      this.server,
       tag_user_ids,
     );
-    this.server.to(room_id).emit('receive_message', response);
+    // this.server.to(room_id).emit('receive_message', response);
   }
 }

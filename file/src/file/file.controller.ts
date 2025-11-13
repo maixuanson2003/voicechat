@@ -22,9 +22,15 @@ export class FileController {
   async uploadFile(
     @Body('user_id') user_id: number,
     @Body('room_id') room_id: number,
+    @Body('tag_user_id') tag_user_id: number[],
     @UploadedFile() file: Express.Multer.File,
   ): Promise<ApiResponse> {
-    return await this.fileService.uploadFileRequest(user_id, room_id, file);
+    return await this.fileService.uploadFileRequest(
+      user_id,
+      room_id,
+      tag_user_id,
+      file,
+    );
   }
 
   @Get('public/:name')

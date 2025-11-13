@@ -15,10 +15,12 @@ export class MinioClient {
     file: Express.Multer.File,
   ): Promise<void> {
     try {
+      const fileStream = file.stream || Buffer.from(file.buffer);
+
       await this.minioClient.putObject(
         nameBucket,
         fileName,
-        file.stream,
+        fileStream,
         file.size,
         { 'Content-Type': file.mimetype },
       );

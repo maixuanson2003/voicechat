@@ -17,7 +17,6 @@ var (
 	storeTracks  = make(map[string][]*webrtc.TrackLocalStaticRTP)
 )
 
-// 🧠 Endpoint chính: client gửi offer lên
 func HandleConnectWebRtc(w http.ResponseWriter, r *http.Request) {
 	roomId := mux.Vars(r)["id"]
 
@@ -37,13 +36,11 @@ func HandleConnectWebRtc(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// ✅ 1. Đặt RemoteDescription TRƯỚC
 	if err := peerConnection.SetRemoteDescription(offer); err != nil {
 		http.Error(w, err.Error(), 500)
 		return
 	}
 
-	// ✅ 2. Tạo Track và add vào PeerConnection
 	audioTrack, err := webrtc.NewTrackLocalStaticRTP(
 		webrtc.RTPCodecCapability{MimeType: webrtc.MimeTypeOpus},
 		"audio", "pion",
@@ -54,36 +51,30 @@ func HandleConnectWebRtc(w http.ResponseWriter, r *http.Request) {
 	}
 	_, _ = peerConnection.AddTrack(audioTrack)
 
-	// ✅ 3. Tạo answer
 	answer, err := peerConnection.CreateAnswer(nil)
 	if err != nil {
 		http.Error(w, err.Error(), 500)
 		return
 	}
 
-	// ✅ 4. ICE Gathering (chờ hoàn tất)
 	gather := webrtc.GatheringCompletePromise(peerConnection)
 	if err := peerConnection.SetLocalDescription(answer); err != nil {
 		http.Error(w, err.Error(), 500)
 		return
 	}
-	<-gather // chờ xong ICE local
+	<-gather
 
-	// ✅ 5. Bắt đầu xử lý audio
 	go handleAudioTrack(peerConnection, audioTrack, roomId)
 
-	// ✅ 6. Lưu Peer + Track
 	peersLock.Lock()
 	storeConnect[roomId] = append(storeConnect[roomId], peerConnection)
 	storeTracks[roomId] = append(storeTracks[roomId], audioTrack)
 	peersLock.Unlock()
 
-	// ✅ 7. Trả SDP về client
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(peerConnection.LocalDescription())
 }
 
-// 🧠 Nhận âm thanh và relay đến các peer khác trong cùng phòng
 func handleAudioTrack(connection *webrtc.PeerConnection, audioTrack *webrtc.TrackLocalStaticRTP, roomId string) {
 	connection.OnTrack(func(track *webrtc.TrackRemote, receiver *webrtc.RTPReceiver) {
 		fmt.Println("🔊 Received audio:", track.Codec().MimeType)
@@ -110,7 +101,6 @@ func handleAudioTrack(connection *webrtc.PeerConnection, audioTrack *webrtc.Trac
 	})
 }
 
-// 🧠 Client gửi ICE candidate lên server
 func HandleCandidate(w http.ResponseWriter, r *http.Request) {
 	roomId := mux.Vars(r)["id"]
 	var candidate webrtc.ICECandidateInit
